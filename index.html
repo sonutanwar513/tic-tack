@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Neon Gaming</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 50%, #0a0a0a 100%);
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+            font-family: 'Poppins', sans-serif;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        /* Animated Background Particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #ff0040, transparent),
+                radial-gradient(2px 2px at 40px 70px, #ff6b35, transparent),
+                radial-gradient(1px 1px at 90px 40px, #4ecdc4, transparent),
+                radial-gradient(1px 1px at 130px 80px, #45b7d1, transparent),
+                radial-gradient(2px 2px at 160px 30px, #96ceb4, transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+            animation: particleFloat 20s linear infinite;
+            z-index: -2;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(120, 20, 80, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 100, 100, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(100, 200, 255, 0.2) 0%, transparent 50%);
+            animation: lightSweep 8s ease-in-out infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        @keyframes lightSweep {
+            0% { transform: scale(1) rotate(0deg); opacity: 0.5; }
+            100% { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+        }
+
+        .game-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            gap: 2rem;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff0040, #ff6b35, #4ecdc4, #45b7d1);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            filter: drop-shadow(0 0 20px rgba(255, 0, 64, 0.5));
+            animation: glowText 3s ease-in-out infinite alternate, floatTitle 6s ease-in-out infinite;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        @keyframes glowText {
+            from { filter: drop-shadow(0 0 20px rgba(255, 0, 64, 0.5)); }
+            to { filter: drop-shadow(0 0 30px rgba(255, 107, 53, 0.8)); }
+        }
+
+        @keyframes floatTitle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: clamp(350px, 90vw, 450px);
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 
+                0 25px 45px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: boardFloat 4s ease-in-out infinite, fadeIn 1s ease-out;
+            position: relative;
+        }
+
+        @keyframes boardFloat {
+            0%, 100% { transform: translateY(0px) rotateX(0deg); }
+            50% { transform: translateY(-8px) rotateX(2deg); }
+        }
+
+        .box {
+            height: clamp(90px, 18vw, 120px);
+            width: clamp(90px, 18vw, 120px);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .box:hover {
+            transform: translateY(-8px) scale(1.05);
+            border-color: rgba(255, 0, 64, 0.8);
+            box-shadow: 
+                0 20px 40px rgba(255, 0, 64, 0.3),
+                0 0 0 1px rgba(255, 0, 64, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .box:hover::before {
+            left: 100%;
+        }
+
+        .box:active {
+            transform: scale(0.95) translateY(0);
+            animation: popClick 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes popClick {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.9); }
+            100% { transform: scale(0.95); }
+        }
+
+        .box.x {
+            color: #ff0040;
+            text-shadow: 0 0 20px currentColor;
+            animation: xAppear 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .box.o {
+            color: #4ecdc4;
+            text-shadow: 0 0 20px currentColor;
+            animation: oAppear 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes xAppear {
+            0% { transform: scale(0) rotate(180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        @keyframes oAppear {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+
+        .box.winning {
+            animation: winningGlow 1s ease-in-out infinite alternate;
+            border-color: #ffd700;
+            box-shadow: 
+                0 0 30px #ffd700,
+                0 0 60px #ffd700,
+                inset 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        @keyframes winningGlow {
+            from { box-shadow: 0 0 30px #ffd700, 0 0 60px #ffd700, inset 0 0 20px rgba(255, 215, 0, 0.3); }
+            to { box-shadow: 0 0 40px #ffd700, 0 0 80px #ffd700, inset 0 0 30px rgba(255, 215, 0, 0.5); }
+        }
+
+        button {
+            background: linear-gradient(145deg, rgba(255, 0, 64, 0.2), rgba(255, 107, 53, 0.2));
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 0, 64, 0.5);
+            color: white;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 16px 32px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 10px 30px rgba(255, 0, 64, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            animation: pulseButton 2s infinite;
+            min-width: 140px;
+        }
+
+        button:hover {
+            transform: translateY(-4px) scale(1.05);
+            border-color: rgba(255, 0, 64, 0.8);
+            box-shadow: 
+                0 20px 40px rgba(255, 0, 64, 0.4),
+                0 0 0 1px rgba(255, 0, 64, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            background: linear-gradient(145deg, rgba(255, 0, 64, 0.3), rgba(255, 107, 53, 0.3));
+        }
+
+        button:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        @keyframes pulseButton {
+            0%, 100% { box-shadow: 0 10px 30px rgba(255, 0, 64, 0.3); }
+            50% { box-shadow: 0 10px 30px rgba(255, 0, 64, 0.5); }
+        }
+
+        /* Winner Popup */
+        .winner-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: popupAppear 0.4s ease-out;
+        }
+
+        .winner-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(30px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            transform: scale(0.7);
+            animation: popupScale 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+            max-width: 90vw;
+        }
+
+        @keyframes popupAppear {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes popupScale {
+            to { transform: scale(1); }
+        }
+
+        .winner-text {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(45deg, #ffd700, #ff6b35, #ff0040);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+        }
+
+        .winner-symbol {
+            font-size: clamp(4rem, 12vw, 6rem);
+            font-weight: 900;
+            margin: 0.5rem 0;
+            text-shadow: 0 0 30px currentColor;
+            animation: bounceSymbol 1s infinite;
+        }
+
+        @keyframes bounceSymbol {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 15px;
+                gap: 1.5rem;
+            }
+            
+            .container {
+                padding: 20px;
+                gap: 6px;
+            }
+            
+            h1 {
+                margin-bottom: 1rem;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>TIC TAC GAME</h1>
+        <div class="container">
+            <div class="box"></div>
+            <div class="box"></div>
+            <div class="box"></div>
+            <div class="box"></div>
+            <div class="box"></div>
+            <div class="box"></div>
+            <div class="box"></div>
+            <div class="box"></div>
+            <div class="box"></div>
+        </div>
+        <button onclick="restartGame()">Restart</button>
+    </div>
+
+    <!-- Winner Popup -->
+    <div class="winner-popup" id="winnerPopup">
+        <div class="winner-content">
+            <div class="winner-symbol" id="winnerSymbol"></div>
+            <div class="winner-text" id="winnerText"></div>
+        </div>
+    </div>
+
+    <script>
+        let winning = [
+            [0,1,2],
+            [3,4,5],
+            [6,7,8],
+            [0,3,6],
+            [1,4,7],
+            [2,5,8],
+            [0,4,8],
+            [2,4,6],
+        ];
+
+        let is_x_turn = true;
+        let all_elements = document.getElementsByClassName("box");
+        let gameActive = true;
+        const winnerPopup = document.getElementById('winnerPopup');
+        const winnerText = document.getElementById('winnerText');
+        const winnerSymbol = document.getElementById('winnerSymbol');
+
+        for (const element of all_elements){
+            element.addEventListener("click",function(){
+                if(element.innerHTML =="" && gameActive){
+                    if(is_x_turn){
+                        element.innerHTML = "X";
+                        element.classList.add('x');
+                        is_x_turn = false;
+                    }else{
+                        element.innerHTML = "O";
+                        element.classList.add('o');
+                        is_x_turn = true;
+                    }
+                    
+                    // Check for winner
+                    for(let i = 0; i < winning.length; i++){
+                        let everyResult = winning[i];
+                        let position_1 = everyResult[0];
+                        let position_2 = everyResult[1];
+                        let position_3 = everyResult[2];
+                        
+                        if(all_elements[position_1].innerHTML !="" && 
+                           all_elements[position_2].innerHTML !="" && 
+                           all_elements[position_3].innerHTML !=""){
+                            if(all_elements[position_1].innerHTML == all_elements[position_2].innerHTML&& 
+                               all_elements[position_2].innerHTML == all_elements[position_3].innerHTML){
+                                // Winner found - highlight winning boxes and show popup
+                                all_elements[position_1].classList.add('winning');
+                                all_elements[position_2].classList.add('winning');
+                                all_elements[position_3].classList.add('winning');
+                                gameActive = false;
+                                
+                                winnerSymbol.textContent = all_elements[position_1].innerHTML;
+                                winnerText.textContent = `WINNER IS ${all_elements[position_1].innerHTML.toUpperCase()}!`;
+                                winnerPopup.style.display = 'flex';
+                                return;
+                            }
+                        }
+                    }
+                }
+            })
+        }
+
+        function restartGame(){
+            for(const element of all_elements){
+                element.innerHTML ="";
+                element.classList.remove('x', 'o', 'winning');
+            }
+            is_x_turn = true;
+            gameActive = true;
+            winnerPopup.style.display = 'none';
+        }
+
+        // Close popup on click outside
+        winnerPopup.addEventListener('click', function(e) {
+            if (e.target === winnerPopup) {
+                restartGame();
+            }
+        });
+    </script>
+</body>
+</html>
